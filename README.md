@@ -77,17 +77,41 @@ docker build -t order-service:latest services/order-service
 docker run -p 8000:8000 order-service:latest
 ```
 
-## Deploying Infrastructure
+## Step-by-Step Execution Guide
 
-```bash
-cd terraform
-terraform init
-terraform plan
-terraform apply
-```
-
-## Author
-
-**Gunjan Kumar Gaurav**  
-*Senior Cloud & DevSecOps Consultant*  
-[LinkedIn](https://www.linkedin.com/in/gunjan-gaurav) • [GitHub](https://github.com/gunjankumargaurav7350)
+### Execution Steps (Local Order Service + Azure Terraform)
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/azure-microservices-eventdriven-platform.git
+   cd azure-microservices-eventdriven-platform
+   ```
+2. **Run Python unit tests for the Order Service**
+   ```bash
+   cd services/order-service
+   python -m venv .venv
+   # Activate venv (Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate)
+   pip install -r requirements.txt
+   pytest -q
+   cd ../..
+   ```
+3. **Start the FastAPI Order Service locally or via Docker**
+   ```bash
+   docker build -t order-service:latest services/order-service
+   docker run -p 8000:8000 order-service:latest
+   ```
+   Verify health at `http://localhost:8000/healthz` and Swagger UI at `http://localhost:8000/docs`.
+4. **Validate Terraform Parent + Child modules (`container_apps_environment`, `service_bus`)**
+   ```bash
+   terraform -chdir=terraform fmt -check -recursive
+   terraform -chdir=terraform init -backend=false
+   terraform -chdir=terraform validate
+   ```
+5. **Deploy Azure Service Bus & Container Apps Environment**
+   ```bash
+   az login
+   terraform -chdir=terraform plan -out=tfplan
+   terraform -chdir=terraform apply tfplan
+   ```
+6. **CI/CD & Cleanup**
+   - Service & Terraform pipelines: [.github/workflows/order-service-ci.yml](./.github/workflows/order-service-ci.yml), [.github/workflows/terraform-ci-cd.yml](./.github/workflows/terraform-ci-cd.yml), and [azure-pipelines.yml](./azure-pipelines.yml).
+   - Cleanup: `terraform -chdir=terraform destroy`.
