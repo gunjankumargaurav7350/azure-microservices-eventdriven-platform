@@ -19,13 +19,13 @@ variable "log_analytics_workspace_name" {
 }
 
 variable "log_sku" {
-  type        = string
-  default     = "PerGB2018"
+  type    = string
+  default = "PerGB2018"
 }
 
 variable "retention_in_days" {
-  type        = number
-  default     = 30
+  type    = number
+  default = 30
 }
 
 variable "container_apps" {
@@ -57,6 +57,6 @@ variable "container_apps" {
 }
 
 variable "tags" {
-  type        = map(string)
-  default     = {}
+  type    = map(string)
+  default = {}
 }

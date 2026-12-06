@@ -42,7 +42,7 @@ variable "container_app_environments" {
 variable "service_bus_namespaces" {
   description = "Map of Service Bus Namespaces, Topics, and Subscriptions to deploy using for_each"
   type = map(object({
-    sku = optional(string, "Standard")
+    sku    = optional(string, "Standard")
     topics = optional(map(object({})), {})
     subscriptions = optional(map(object({
       topic_name         = string
